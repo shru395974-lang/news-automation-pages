@@ -122,8 +122,7 @@ def main():
             seen.add(url)
     unique = unique[:max_videos]
     if not unique:
-        print("No direct video files were found in the configured RSS feeds.")
-        return
+        raise RuntimeError("No direct video files were found in the configured RSS feeds. Nothing was uploaded or emailed.")
     with tempfile.TemporaryDirectory() as temp:
         temp_path = Path(temp)
         zip_path = temp_path / f"news-videos-{time.strftime('%Y%m%d-%H%M')}.zip"
