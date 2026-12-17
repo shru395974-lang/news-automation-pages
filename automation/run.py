@@ -68,31 +68,29 @@ def refresh_token():
     return response.json()["access_token"]
 
 def google_upload(access_token, zip_path, folder_id):
-    from email.mime.application import MIMEApplication
-    from email.mime.base import MIMEBase
-    from email import encoders
     metadata = {"name": zip_path.name, "mimeType": "application/zip", "parents": [folder_id]}
-    multipart = MIMEMultipart("related")
-    metadata_part = MIMEApplication(json.dumps(metadata).encode("utf-8"), _subtype="json")
-    multipart.attach(metadata_part)
-    with zip_path.open("rb") as stream:
-        file_part = MIMEBase("application", "zip")
-        file_part.set_payload(stream.read())
-    encoders.encode_base64(file_part)
-    file_part.add_header("Content-Disposition", "attachment", filename=zip_path.name)
-    multipart.attach(file_part)
-    body = multipart.as_bytes()
-    content_type = multipart.get("Content-Type")
-    response = requests.post(
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": "application/json; charset=UTF-8",
+        "X-Upload-Content-Type": "application/zip",
+    }
+    init = requests.post(
         "https://www.googleapis.com/upload/drive/v3/files",
-        params={"uploadType": "multipart", "fields": "id,name,webViewLink"},
-        headers={"Authorization": f"Bearer {access_token}", "Content-Type": content_type},
-        data=body, timeout=300)
-    response.raise_for_status()
-    data = response.json()
+        params={"uploadType": "resumable", "fields": "id,name,webViewLink"},
+        headers=headers, json=metadata, timeout=30)
+    init.raise_for_status()
+    upload_url = init.headers.get("Location")
+    if not upload_url:
+        raise RuntimeError("Google Drive did not return a resumable upload URL.")
+    with zip_path.open("rb") as stream:
+        upload = requests.put(
+            upload_url,
+            headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/zip"},
+            data=stream, timeout=900)
+    upload.raise_for_status()
+    data = upload.json()
     data.setdefault("webViewLink", f"https://drive.google.com/file/d/{data['id']}/view")
     return data
-
 def send_email(access_token, recipient, subject, body):
     message = MIMEMultipart()
     message["To"] = recipient
