@@ -68,17 +68,26 @@ def refresh_token():
     return response.json()["access_token"]
 
 def google_upload(access_token, zip_path, folder_id):
+    from email.mime.application import MIMEApplication
+    from email.mime.base import MIMEBase
+    from email import encoders
     metadata = {"name": zip_path.name, "mimeType": "application/zip", "parents": [folder_id]}
-    headers = {"Authorization": f"Bearer {access_token}"}
+    multipart = MIMEMultipart("related")
+    metadata_part = MIMEApplication(json.dumps(metadata).encode("utf-8"), _subtype="json")
+    multipart.attach(metadata_part)
     with zip_path.open("rb") as stream:
-        response = requests.post(
-            "https://www.googleapis.com/upload/drive/v3/files",
-            params={"uploadType": "multipart", "fields": "id,name,webViewLink"},
-            headers=headers,
-            files={
-                "metadata": (None, json.dumps(metadata), "application/json; charset=UTF-8"),
-                "file": (zip_path.name, stream, "application/zip"),
-            }, timeout=300)
+        file_part = MIMEBase("application", "zip")
+        file_part.set_payload(stream.read())
+    encoders.encode_base64(file_part)
+    file_part.add_header("Content-Disposition", "attachment", filename=zip_path.name)
+    multipart.attach(file_part)
+    body = multipart.as_bytes()
+    content_type = multipart.get("Content-Type")
+    response = requests.post(
+        "https://www.googleapis.com/upload/drive/v3/files",
+        params={"uploadType": "multipart", "fields": "id,name,webViewLink"},
+        headers={"Authorization": f"Bearer {access_token}", "Content-Type": content_type},
+        data=body, timeout=300)
     response.raise_for_status()
     data = response.json()
     data.setdefault("webViewLink", f"https://drive.google.com/file/d/{data['id']}/view")
