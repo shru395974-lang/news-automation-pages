@@ -23,12 +23,12 @@ jobs:
         run: pip install -r automation/requirements.txt
       - name: Collect videos, upload to Drive and email
         env:
-          RSS_FEEDS: \${{ vars.RSS_FEEDS }}
-          GOOGLE_DRIVE_FOLDER_ID: \${{ vars.GOOGLE_DRIVE_FOLDER_ID }}
-          EMAIL_TO: \${{ vars.EMAIL_TO }}
-          MAX_VIDEOS_PER_RUN: \${{ vars.MAX_VIDEOS_PER_RUN }}
-          MAX_VIDEO_MB: \${{ vars.MAX_VIDEO_MB }}
-          GOOGLE_CLIENT_ID: \${{ secrets.GOOGLE_CLIENT_ID }}
-          GOOGLE_CLIENT_SECRET: \${{ secrets.GOOGLE_CLIENT_SECRET }}
-          GOOGLE_REFRESH_TOKEN: \${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          RSS_FEEDS: ${{ vars.RSS_FEEDS }}
+          GOOGLE_DRIVE_FOLDER_ID: ${{ vars.GOOGLE_DRIVE_FOLDER_ID }}
+          EMAIL_TO: ${{ vars.EMAIL_TO }}
+          MAX_VIDEOS_PER_RUN: ${{ vars.MAX_VIDEOS_PER_RUN }}
+          MAX_VIDEO_MB: ${{ vars.MAX_VIDEO_MB }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
         run: python automation/run.py
