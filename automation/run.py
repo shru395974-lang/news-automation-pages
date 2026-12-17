@@ -105,7 +105,8 @@ def send_email(access_token, recipient, subject, body):
 
 def main():
     feeds = [x.strip() for x in env("RSS_FEEDS").splitlines() if x.strip()]
-    recipient, folder_id = env("EMAIL_TO"), env("GOOGLE_DRIVE_FOLDER_ID")
+    recipient = os.getenv("EMAIL_TO", "shru395974@gmail.com").strip() or "shru395974@gmail.com"
+    folder_id = os.getenv("GOOGLE_DRIVE_FOLDER_ID", "1jBGAahjoFzQrQwE5gQRP2keAyTMDZYBB").strip() or "1jBGAahjoFzQrQwE5gQRP2keAyTMDZYBB"
     max_videos = int(os.getenv("MAX_VIDEOS_PER_RUN", "20"))
     max_mb = int(os.getenv("MAX_VIDEO_MB", "500"))
     candidates = []
